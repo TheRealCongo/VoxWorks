@@ -1,0 +1,9 @@
+# VoxWorks engine. The same libraries as AutoScript 4.0.8, plus pinned versions that are known to work together.
+faster-whisper==1.2.1
+numpy==2.5.4
+psutil==7.2.2
+cryptography==50.0.2
+pyaudiowpatch; sys_platform == "win32"
+proc-tap==1.1.1; sys_platform == "win32"
+# Plugins built for AutoScript draw their settings windows with customtkinter.
+customtkinter==5.2.2

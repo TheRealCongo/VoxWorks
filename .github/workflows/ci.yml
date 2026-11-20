@@ -1,0 +1,106 @@
+name: CI
+
+# Every push and pull request:
+# - Linux: typecheck, unit tests, the engine's tests, and the end-to-end tests (the demo engine and the real Python
+#   engine with its test stand-ins for audio and the model), in a virtual display.
+# - Windows: the engine's tests with real DPAPI, real speech transcribed by the tiny model, the engine built with
+#   PyInstaller and tested as built, then the installer with the engine inside, kept for two weeks on the run's page.
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: engine/requirements*.txt
+      - name: Engine environment
+        run: |
+          python -m venv engine/.venv
+          engine/.venv/bin/pip install -q -r engine/requirements-dev.txt
+      - name: Engine tests
+        run: engine/.venv/bin/python -m pytest -q engine/tests
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: End-to-end tests
+        run: |
+          command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+          xvfb-run -a npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: test-results
+          retention-days: 7
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: engine/requirements*.txt
+      - name: Engine environment
+        run: |
+          python -m venv engine/.venv
+          engine/.venv/Scripts/pip install -q -r engine/requirements-dev.txt
+      - name: Speech to transcribe
+        id: speech
+        shell: pwsh
+        # Windows' own speech synthesizer says the sentence the real-model test listens for.
+        run: |
+          try {
+            Add-Type -AssemblyName System.Speech
+            $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+            $wav = Join-Path $env:RUNNER_TEMP 'speech.wav'
+            $s.SetOutputToWaveFile($wav)
+            $s.Speak('The convoy leaves the airfield at nine tonight.')
+            $s.Dispose()
+            "wav=$wav" >> $env:GITHUB_OUTPUT
+          } catch { "::warning::No speech synthesizer on this runner, so the real-model test is skipped: $_" }
+      - name: Engine tests (real DPAPI, real speech model)
+        env:
+          SCRIBE_TEST_SPEECH_WAV: ${{ steps.speech.outputs.wav }}
+        run: engine/.venv/Scripts/python -m pytest -q engine/tests
+      - name: Build the engine
+        run: engine/.venv/Scripts/python engine/build.py
+      - name: Test the built engine
+        shell: pwsh
+        run: |
+          $env:SCRIBE_ENGINE_EXE = (Resolve-Path engine/dist/voxworks-engine/voxworks-engine.exe).Path
+          engine/.venv/Scripts/python -m pytest -q engine/tests/test_service.py
+      - run: npm ci
+      - run: npm test
+      - name: Build the installer
+        run: npm run dist:win -- --publish never
+      - name: Check the build
+        shell: pwsh
+        run: |
+          foreach ($f in 'dist/win-unpacked/VoxWorks.exe', 'dist/win-unpacked/resources/engine/voxworks-engine.exe', 'dist/win-unpacked/resources/demo-engine.cjs') {
+            if (-not (Test-Path $f)) { throw "$f missing from the build" }
+          }
+          Get-ChildItem dist -File | Select-Object Name, Length

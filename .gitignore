@@ -1,0 +1,15 @@
+node_modules/
+out/
+dist/
+__pycache__/
+*.pyc
+.venv/
+engine/build/
+engine/dist/
+test-results/
+playwright-report/
+resources/demo-engine.cjs
+engine/build/
+engine/dist/
+.pytest_cache/
+resources/mcp/

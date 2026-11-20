@@ -1,0 +1,49 @@
+appId: io.github.therealcongo.voxworks
+productName: VoxWorks
+# The program file is VoxWorks.exe, the name BaseWorks and AI apps' MCP setups use.
+executableName: VoxWorks
+copyright: Copyright 2026 TheRealCongo
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  # The licences of the npm packages inside the app (scripts/third-party-notices.mjs, run by the build).
+  - from: out/THIRD-PARTY-NOTICES.txt
+    to: THIRD-PARTY-NOTICES.txt
+  # The demo engine runs outside app.asar, as Electron in Node mode (src/main/engineSpec.ts).
+  - from: resources/demo-engine.cjs
+    to: demo-engine.cjs
+  # The MCP connector AI apps run on VoxWorks' own program (src/agent-shim/voxworks-mcp.ts, src/main/connect.ts).
+  - from: resources/mcp
+    to: mcp
+  # The window icon; the exe's icon comes from build/icon.ico.
+  - from: build/icon.png
+    to: icon.png
+  # The engine: AutoScript's capture and transcription, built by engine/build.py (src/main/engineSpec.ts).
+  - from: engine/dist/voxworks-engine
+    to: engine
+  - from: LICENSE
+    to: LICENSE
+  - from: engine/LICENSE-AutoScript.txt
+    to: LICENSE-AutoScript.txt
+# VoxWorks ships no plugins. Users add their own in plugins\ beside the exe (src/main/engineSpec.ts).
+asar: true
+# Updates come through BaseWorks, or by downloading a new release; never electron-updater.
+publish: null
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+    - zip
+  artifactName: VoxWorks-${version}-win.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: VoxWorks
+linux:
+  target: dir
