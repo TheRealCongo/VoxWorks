@@ -104,6 +104,14 @@ jobs:
           Get-Item out/VoxWorks.zip, out/VoxWorks.zip.sha256 | Select-Object Name, Length
           "sha256 $sha"
 
+      - name: Library sources
+        shell: pwsh
+        # The exact source of FFmpeg and the libraries PyAV's wheel bundles (engine/gpl-sources.json, each download
+        # checked by SHA-256 or taken at its git commit), so the GPL source sits beside the program.
+        run: |
+          python engine/gpl_sources.py out/VoxWorks-GPL-sources.zip
+          if ($LASTEXITCODE) { throw "Collecting the library sources failed" }
+
       - name: GitHub release
         shell: pwsh
         env:
@@ -113,11 +121,11 @@ jobs:
         run: |
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:TAG out/VoxWorks.zip out/VoxWorks.zip.sha256 --clobber
+            gh release upload $env:TAG out/VoxWorks.zip out/VoxWorks.zip.sha256 out/VoxWorks-GPL-sources.zip --clobber
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            "Replaced VoxWorks.zip and VoxWorks.zip.sha256 on the existing $env:TAG release."
+            "Replaced VoxWorks.zip, VoxWorks.zip.sha256 and VoxWorks-GPL-sources.zip on the existing $env:TAG release."
           } else {
-            gh release create $env:TAG out/VoxWorks.zip out/VoxWorks.zip.sha256 --title "VoxWorks $env:VERSION" --notes-file out/release-notes.md --verify-tag
+            gh release create $env:TAG out/VoxWorks.zip out/VoxWorks.zip.sha256 out/VoxWorks-GPL-sources.zip --title "VoxWorks $env:VERSION" --notes-file out/release-notes.md --verify-tag
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 

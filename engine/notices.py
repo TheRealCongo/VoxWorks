@@ -77,8 +77,15 @@ def native_section(internal: Path) -> list:
             "  FFmpeg's libraries (avcodec, avformat, avutil and the rest) are from FFmpeg (https://ffmpeg.org); the copy",
             "  here reports its licence as \"LGPL version 3 or later\". The same wheel also carries libx264 and libx265",
             "  (GPL-2.0-or-later, https://www.videolan.org/developers/x264.html and https://x265.org) and the codec",
-            "  libraries named above, each under its own project's licence. Their source is published by those projects",
-            "  and by PyAV (https://github.com/PyAV-Org/PyAV).",
+            "  libraries named above, each under its own project's licence. They come from release 9.0.2-1 of",
+            "  https://github.com/PyAV-Org/pyav-ffmpeg, which PyAV 19.0.2's wheel is built with.",
+            "  Where the source is: VoxWorks-GPL-sources.zip, attached to every VoxWorks release on GitHub",
+            "  (https://github.com/TheRealCongo/VoxWorks/releases), holds the complete corresponding source of these",
+            "  libraries at no charge: the exact source archive of each one (checked by SHA-256, or by git commit) and",
+            "  pyav-ffmpeg's build scripts and patches; its SOURCES.txt lists every one.",
+            "  Written offer: if that file is ever missing, TheRealCongo will provide the same source on request through",
+            "  https://github.com/TheRealCongo/VoxWorks/issues, for at least three years after the last release that",
+            "  contained these libraries, at no charge beyond the cost of physically performing the transfer.",
             "",
         ]
     ct = internal / "ctranslate2"
