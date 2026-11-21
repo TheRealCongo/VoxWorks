@@ -309,7 +309,7 @@ describe('AgentServer', () => {
     expect((await tool('export_transcript', { id: DEBRIEF, format: 'pdf' })).value).toMatch(/md, txt or srt/)
   })
 
-  it("sends to RoadWorks and CutWorks as Review's Send does", async () => {
+  it("sends to RoadWorks and ClipWorks as Review's Send does", async () => {
     const { tool, deps } = await started({ edit: true })
     expect((await tool('send_to_planner', { id: DEBRIEF })).value).toEqual({ added: 2 })
     const [nodes] = deps.toPlanner.mock.calls[0] as unknown as [{ type: string; text: string }[]]

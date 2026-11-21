@@ -19,9 +19,9 @@ marked, and finds any word.
 
 From Review, save a transcript as Markdown, plain text or subtitles, wherever you like.
 
-## Send to CutWorks
+## Send to ClipWorks
 
-From Review, Send puts a transcript on the timeline open in CutWorks as subtitles, each at its moment in the
+From Review, Send puts a transcript on the timeline open in ClipWorks as subtitles, each at its moment in the
 recording.
 
 ## Let an AI agent help

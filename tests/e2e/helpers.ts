@@ -27,7 +27,7 @@ function skipFirstRun(userData: string): void {
 /**
  * Launches the built app (npm run build) with its own settings folder and a fast demo engine. The first-run setup and
  * the welcome screen are skipped unless firstRun is set. AutoScript's folder is an empty one unless env names one, and
- * CutWorks has no agent.json: never this PC's real ones.
+ * ClipWorks has no agent.json: never this PC's real ones.
  */
 export async function launch(userData?: string, env: Record<string, string> = {}, opts: { firstRun?: boolean } = {}): Promise<Launched> {
   const dir = userData ?? tmpDir('scribe-e2e-')

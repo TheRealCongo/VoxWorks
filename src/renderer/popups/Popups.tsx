@@ -203,7 +203,7 @@ function Setup(): React.JSX.Element {
   )
 }
 
-/** "Send to RoadWorks" or "Send to CutWorks": what goes where, asked before anything leaves VoxWorks. */
+/** "Send to RoadWorks" or "Send to ClipWorks": what goes where, asked before anything leaves VoxWorks. */
 function Send(): React.JSX.Element {
   const to = useStore((s) => s.sendTo) ?? 'planner'
   const review = useStore((s) => s.review)
@@ -214,7 +214,7 @@ function Send(): React.JSX.Element {
   const planner = to === 'planner'
   const lines = review?.lines.filter((l) => l.speaker !== 'system').length ?? 0
   const captions = review ? captionsOf(review.lines).length : 0
-  const app = planner ? 'RoadWorks' : 'CutWorks'
+  const app = planner ? 'RoadWorks' : 'ClipWorks'
   return (
     <div className="popup" role="dialog" aria-modal="true" aria-labelledby="send-title" id="send">
       <header className="pane-head">
@@ -234,7 +234,7 @@ function Send(): React.JSX.Element {
           </p>
         ) : (
           <p>
-            Adds “{review?.meta.name}” to the timeline open in CutWorks as {captions} subtitle{captions === 1 ? '' : 's'}, each at its time in the recording.
+            Adds “{review?.meta.name}” to the timeline open in ClipWorks as {captions} subtitle{captions === 1 ? '' : 's'}, each at its time in the recording.
           </p>
         )}
         {planner && !!review?.marks.length && <Toggle label="Marks as a checklist" on={marks} onChange={setMarks} id="send-marks" />}
@@ -243,7 +243,7 @@ function Send(): React.JSX.Element {
             {(
               [
                 ['start', 'From the start of the timeline', 'The recording begins at frame 0.'],
-                ['playhead', 'From the playhead', "The recording begins where CutWorks' playhead is."]
+                ['playhead', 'From the playhead', "The recording begins where ClipWorks' playhead is."]
               ] as const
             ).map(([id, label, note]) => (
               <button key={id} type="button" role="radio" aria-checked={at === id} className={`choice${at === id ? ' sel' : ''}`} data-at={id} onClick={() => setAt(id)}>
@@ -254,7 +254,7 @@ function Send(): React.JSX.Element {
           </div>
         )}
         <p className="fine">
-          {planner ? 'RoadWorks has to be open, with agent editing on (Settings › Agents). ' : 'CutWorks has to be open with a project. '}
+          {planner ? 'RoadWorks has to be open, with agent editing on (Settings › Agents). ' : 'ClipWorks has to be open with a project. '}
           {review?.meta.format === 'asenc' ? 'The text leaves this encrypted transcript: the other app saves it as plain text.' : ''}
         </p>
         {error && (
@@ -510,7 +510,7 @@ function General(): React.JSX.Element {
       <AgentApps on={s.agents} />
       <p className="fine">
         Agents such as Claude, on this PC only, can find, read and search your transcripts and follow a recording; encrypted ones only while VoxWorks can open
-        them. With editing on they can also rename, pin, mark, export, and send to RoadWorks or CutWorks. They can't start or stop recordings. A connected AI app
+        them. With editing on they can also rename, pin, mark, export, and send to RoadWorks or ClipWorks. They can't start or stop recordings. A connected AI app
         starts VoxWorks when it isn't open. Turning this off and on again makes a new key.
       </p>
       <div className="section-head flush">

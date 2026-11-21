@@ -10,7 +10,7 @@ export interface WorksApp {
 
 export const WORKS_APPS: readonly WorksApp[] = [
   { id: 'baseworks', name: 'BaseWorks', code: 'Ba', colour: '#F5B400' },
-  { id: 'cutworks', name: 'CutWorks', code: 'Cu', colour: '#7C4DFF' },
+  { id: 'clipworks', name: 'ClipWorks', code: 'Cl', colour: '#7C4DFF' },
   { id: 'roadworks', name: 'RoadWorks', code: 'Ro', colour: '#0FA3A0' },
   { id: 'voxworks', name: 'VoxWorks', code: 'Vo', colour: '#FF6A13' },
   { id: 'capworks', name: 'CapWorks', code: 'Ca', colour: '#1F7FFF' },

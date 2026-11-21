@@ -17,7 +17,7 @@ with "## <version>", which the release workflow checks.
 - **A new look.** A coloured strip runs down the left side with the name VoxWorks on it. Labels are now written in
   normal capitals, not all capitals, and there are three themes: Light (the new default), Dark and High contrast. If you
   used Console, Midnight or OD green before, you now have Dark; Paper became Light. Your own themes still work.
-- **Switch between Works apps** with the small buttons on the strip (Ba, Cu, Ro, Vo, Ca, Le). They open the app, or bring
+- **Switch between Works apps** with the small buttons on the strip (Ba, Cl, Ro, Vo, Ca, Le). They open the app, or bring
   it to the front if it is already open. Without BaseWorks installed they say so instead.
 - **Where things moved.** The page tabs (Capture, Library, Review, Share, Plugins) are now across the top, next to the
   Source, Target, Model and Elapsed readouts. New recording, Unlock and Open folder are on the bar under them, and the

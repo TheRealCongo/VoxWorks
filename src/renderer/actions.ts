@@ -419,7 +419,7 @@ export async function sendReview(opts: { marks: boolean; at: 'start' | 'playhead
   } else {
     const res = await api().suite.toStudio(captionsOf(r.lines), opts.at)
     if ('error' in res) return res.error
-    toast(`Added ${res.created} subtitle${res.created === 1 ? '' : 's'} to ${res.project ? `“${res.project}”` : 'the open timeline'} in CutWorks, from frame ${res.from}. Ctrl+Z in CutWorks undoes it.`)
+    toast(`Added ${res.created} subtitle${res.created === 1 ? '' : 's'} to ${res.project ? `“${res.project}”` : 'the open timeline'} in ClipWorks, from frame ${res.from}. Ctrl+Z in ClipWorks undoes it.`)
   }
   set({ popup: null, sendTo: null })
   return null

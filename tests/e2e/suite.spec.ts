@@ -1,6 +1,6 @@
 /**
- * Send to RoadWorks and Send to CutWorks, against stand-ins for their MCP servers: RoadWorks' on a port named in its
- * agent.json with a bearer token; CutWorks' the same way, or on BF_MCP_PORT with no token when CutWorks has no agent.json
+ * Send to RoadWorks and Send to ClipWorks, against stand-ins for their MCP servers: RoadWorks' on a port named in its
+ * agent.json with a bearer token; ClipWorks' the same way, or on BF_MCP_PORT with no token when ClipWorks has no agent.json
  * The transcript is the demo engine's "Squad ops debrief".
  */
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
@@ -119,18 +119,18 @@ test("RoadWorks that isn't set up or isn't open", async () => {
   await expect(page.locator('#send-error')).toContainText("RoadWorks isn't open")
 })
 
-test('sends a transcript to CutWorks as subtitles from the playhead, with the token in its agent.json', async () => {
+test('sends a transcript to ClipWorks as subtitles from the playhead, with the token in its agent.json', async () => {
   const studio = await fakeMcp({ project_overview: () => ({ name: 'Ops montage', fps: 25, playhead: 250 }), add_subtitles: (a) => ({ created: a.captions.length }) })
   servers.push(studio.server)
   const studioAgent = join(tmpDir('scribe-studio-'), 'agent.json')
   writeFileSync(studioAgent, JSON.stringify({ port: studio.port, token: 's'.repeat(43), pid: process.pid, version: '1.0.0' }))
   await openDebrief({ SCRIBE_STUDIO_AGENT: studioAgent })
   await page.click('#send-studio')
-  const dialog = page.getByRole('dialog', { name: 'Send to CutWorks' })
+  const dialog = page.getByRole('dialog', { name: 'Send to ClipWorks' })
   await expect(dialog).toContainText('as 11 subtitles')
   await dialog.locator('[data-at="playhead"]').click()
   await page.click('#send-go')
-  await expect(page.locator('.toast')).toContainText('Added 11 subtitles to “Ops montage” in CutWorks, from frame 250.')
+  await expect(page.locator('.toast')).toContainText('Added 11 subtitles to “Ops montage” in ClipWorks, from frame 250.')
   expect(studio.calls.map((c) => c.name)).toEqual(['project_overview', 'add_subtitles'])
   expect(studio.calls.map((c) => c.headers.authorization)).toEqual([`Bearer ${'s'.repeat(43)}`, `Bearer ${'s'.repeat(43)}`])
   const caps = studio.calls[1].args.captions as { start: number; end: number; text: string }[]
@@ -143,15 +143,15 @@ test('sends a transcript to CutWorks as subtitles from the playhead, with the to
   }
 })
 
-test("CutWorks that isn't open, or has no project (no agent.json)", async () => {
+test("ClipWorks that isn't open, or has no project (no agent.json)", async () => {
   const studio = await fakeMcp({ project_overview: () => ({}) })
   servers.push(studio.server)
   await openDebrief({ BF_MCP_PORT: String(studio.port) })
   await page.click('#send-studio')
   await page.click('#send-go')
-  await expect(page.locator('#send-error')).toContainText('CutWorks has no project open')
+  await expect(page.locator('#send-error')).toContainText('ClipWorks has no project open')
   expect(studio.calls[0].headers.authorization).toBeUndefined()
   studio.server.close()
   await page.click('#send-go')
-  await expect(page.locator('#send-error')).toContainText("CutWorks isn't open")
+  await expect(page.locator('#send-error')).toContainText("ClipWorks isn't open")
 })

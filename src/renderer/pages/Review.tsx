@@ -219,7 +219,7 @@ function Export(): React.JSX.Element {
       <div className="exp">
         <Glyph name="send" />
         <div className="grow">
-          <b>CutWorks</b>
+          <b>ClipWorks</b>
           <small>Subtitles on the open timeline</small>
         </div>
         <button type="button" className="btn sm outline" id="send-studio" onClick={() => askSend('studio')}>

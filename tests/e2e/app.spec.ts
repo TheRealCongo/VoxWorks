@@ -54,10 +54,10 @@ test('opens on Capture with the demo engine, the version and the fixed icon', as
 test('the spine: app name, six switcher buttons with this app marked, utilities, toolbar and status bar', async () => {
   await expect(page.locator('.spine .brand-name')).toHaveText('VoxWorks')
   const apps = page.locator('.switcher .sw')
-  await expect(apps).toHaveText(['Ba', 'Cu', 'Ro', 'Vo', 'Ca', 'Le'])
+  await expect(apps).toHaveText(['Ba', 'Cl', 'Ro', 'Vo', 'Ca', 'Le'])
   await expect(apps.nth(3)).toHaveAttribute('aria-current', 'true')
   await expect(page.locator('.switcher [aria-current]')).toHaveCount(1)
-  await expect(apps.nth(1)).toHaveAttribute('title', 'CutWorks')
+  await expect(apps.nth(1)).toHaveAttribute('title', 'ClipWorks')
   // Run from source: no other Works app can be started, so the buttons are dimmed (and never clicked here).
   await expect(apps.nth(1)).toHaveClass(/dim/)
   await expect(page.locator('.spine .ub')).toHaveCount(3)

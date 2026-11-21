@@ -1,4 +1,4 @@
-/** Line icons in CutWorks' style: 24-unit grid, 2px round strokes, drawn in currentColor. */
+/** Line icons in ClipWorks' style: 24-unit grid, 2px round strokes, drawn in currentColor. */
 const PATHS = {
   mic: <><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" /></>,
   monitor: <><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></>,

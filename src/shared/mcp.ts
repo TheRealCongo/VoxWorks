@@ -117,8 +117,8 @@ export const TOOLS = [
   },
   {
     name: 'send_to_studio',
-    description: 'Sends a transcript to the timeline open in CutWorks as subtitles, each at its time in the recording, as Review\'s Send does. Needs "Agents can edit".',
-    properties: { id: ID, at: { type: 'string', enum: ['start', 'playhead'], description: "From the timeline's start (default) or CutWorks' playhead." } },
+    description: 'Sends a transcript to the timeline open in ClipWorks as subtitles, each at its time in the recording, as Review\'s Send does. Needs "Agents can edit".',
+    properties: { id: ID, at: { type: 'string', enum: ['start', 'playhead'], description: "From the timeline's start (default) or ClipWorks' playhead." } },
     required: ['id'],
     edit: true
   }

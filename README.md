@@ -4,13 +4,13 @@ A Windows app that turns calls and voice notes into text on your own PC. Nothing
 transcription and encryption all run locally. Built from AutoScript's engine; AutoScript itself stays a separate,
 free, open-source app.
 
-VoxWorks is one of the Works apps (with CutWorks, RoadWorks, LeafWorks and CapWorks). **BaseWorks** installs and
+VoxWorks is one of the Works apps (with ClipWorks, RoadWorks, LeafWorks and CapWorks). **BaseWorks** installs and
 updates them, but VoxWorks also runs on its own: download it, unzip it and start it.
 
 What it does: records a program's audio (a call) or your microphone (voice notes) and transcribes it with
 faster-whisper; reads, unlocks and exports the same transcripts AutoScript does (Markdown, plain text, subtitles);
 encrypts transcripts you share, with a token only you hand out; runs AutoScript plugins; and sends a transcript to
-RoadWorks (cards on a board) or CutWorks (subtitles on a timeline) when those are open on the same PC.
+RoadWorks (cards on a board) or ClipWorks (subtitles on a timeline) when those are open on the same PC.
 
 - Changes: [CHANGELOG.md](CHANGELOG.md)
 - Licence: MIT ([LICENSE](LICENSE)); the parts taken from AutoScript are MIT too
@@ -58,8 +58,8 @@ The app runs its engine as a separate program and talks to it with JSON lines (`
 - From source it runs the demo engine (scripted data, nothing recorded), unless `SCRIBE_ENGINE=python` (engine/service.py
   with `SCRIBE_PYTHON`) or `SCRIBE_ENGINE=<path to an engine program>`.
 - `SCRIBE_DEMO_SPEED=8` makes the demo engine's time run 8 times faster (the end-to-end tests use it).
-- `SCRIBE_PLANNER_AGENT` and `SCRIBE_STUDIO_AGENT` name RoadWorks' and CutWorks' `agent.json`, and `BF_MCP_PORT`
-  CutWorks' port when it has none, for Send to RoadWorks and CutWorks (the tests point them at stand-in servers).
+- `SCRIBE_PLANNER_AGENT` and `SCRIBE_STUDIO_AGENT` name RoadWorks' and ClipWorks' `agent.json`, and `BF_MCP_PORT`
+  ClipWorks' port when it has none, for Send to RoadWorks and ClipWorks (the tests point them at stand-in servers).
 - `SCRIBE_AUTOSCRIPT_DIR` stands in for `%APPDATA%\AutoScript` (AutoScript's settings and token vault, which VoxWorks
   reads and never changes). The end-to-end tests point it at an empty folder.
 - `SCRIBE_LAUNCHER_SETTINGS` names a BaseWorks settings file to read before the one beside the program (the
@@ -161,6 +161,6 @@ Any AI app can also get the entry above as JSON or TOML to copy (`src/main/conne
   names in the transcripts folder. An encrypted transcript reads only when VoxWorks has its token; agents never get one.
 - With **Agents can edit** on as well: `rename_transcript`, `pin_transcript`, `add_mark` (live recording),
   `export_transcript` (into `Exports\` in the transcripts folder), `send_to_planner`, `send_to_studio` (as Review's
-  Send, to RoadWorks and CutWorks). Otherwise they answer with an error naming the switch.
+  Send, to RoadWorks and ClipWorks). Otherwise they answer with an error naming the switch.
 - No tool starts or stops a recording, or reaches tokens, plugins or settings. Each call's tool name goes in the log
   on the Plugins page.

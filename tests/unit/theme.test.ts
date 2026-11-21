@@ -51,8 +51,8 @@ describe('theme presets', () => {
 })
 
 describe('accent', () => {
-  it("matches CutWorks' colour math", () => {
-    // CutWorks' default accent is #d9892b (217, 137, 43) from hue 32.
+  it("matches ClipWorks' colour math", () => {
+    // ClipWorks' default accent is #d9892b (217, 137, 43) from hue 32.
     const [r, g, b] = hsvToRgb(32, 0.8, 0.85)
     expect(r).toBe(217)
     expect(Math.abs(g - 137)).toBeLessThanOrEqual(1)

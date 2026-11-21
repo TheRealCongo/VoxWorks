@@ -85,7 +85,7 @@ export interface ScribeApi {
   suite: {
     /** Cards on the board open in RoadWorks. */
     toPlanner(nodes: { type: string; text: string; ref?: string }[]): Promise<{ added: number } | { error: string }>
-    /** Subtitles on the timeline open in CutWorks, from its start or its playhead. */
+    /** Subtitles on the timeline open in ClipWorks, from its start or its playhead. */
     toStudio(captions: Caption[], at: 'start' | 'playhead'): Promise<{ created: number; project: string; fps: number; from: number } | { error: string }>
   }
   /** The spine's app switcher (src/main/switcher.ts). */

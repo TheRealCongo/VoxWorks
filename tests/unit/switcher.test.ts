@@ -5,22 +5,22 @@ import { WORKS_APPS } from '@shared/works'
 
 const ROOT = join(sep, 'Works AppData')
 const EXE = join(ROOT, 'VoxWorks', 'VoxWorks.exe')
-const SIBLING = join(ROOT, 'CutWorks', 'CutWorks.exe')
+const SIBLING = join(ROOT, 'ClipWorks', 'ClipWorks.exe')
 const SUITE = join(ROOT, 'BaseWorks', 'BaseWorks.exe')
 
 const env = (files: string[], suitePath: string | null = null): SwitchEnv => ({ execPath: EXE, suitePath, exists: (p) => files.includes(p) })
 
 describe('the app switcher', () => {
   it('lists the six Works apps with their codes and colours', () => {
-    expect(WORKS_APPS.map((a) => `${a.code} ${a.colour}`)).toEqual(['Ba #F5B400', 'Cu #7C4DFF', 'Ro #0FA3A0', 'Vo #FF6A13', 'Ca #1F7FFF', 'Le #23A55A'])
+    expect(WORKS_APPS.map((a) => `${a.code} ${a.colour}`)).toEqual(['Ba #F5B400', 'Cl #7C4DFF', 'Ro #0FA3A0', 'Vo #FF6A13', 'Ca #1F7FFF', 'Le #23A55A'])
   })
 
   it('opens the app beside this one, on its own', () => {
-    expect(planOpen('cutworks', env([SIBLING], SUITE))).toEqual({ exe: SIBLING, args: [] })
+    expect(planOpen('clipworks', env([SIBLING], SUITE))).toEqual({ exe: SIBLING, args: [] })
   })
 
   it('asks BaseWorks to open it when the exe is not beside this app', () => {
-    expect(planOpen('cutworks', env([], SUITE))).toEqual({ exe: SUITE, args: ['--open', 'cutworks'] })
+    expect(planOpen('clipworks', env([], SUITE))).toEqual({ exe: SUITE, args: ['--open', 'clipworks'] })
   })
 
   it('starts BaseWorks itself without --open when BaseWorks is the target', () => {
@@ -28,7 +28,7 @@ describe('the app switcher', () => {
   })
 
   it('has no way from source or without BaseWorks', () => {
-    expect(planOpen('cutworks', env([]))).toBeNull()
+    expect(planOpen('clipworks', env([]))).toBeNull()
   })
 
   it('does nothing for this app, and for an app that is not a Works app', () => {
@@ -37,7 +37,7 @@ describe('the app switcher', () => {
   })
 
   it('says per app whether it can be started from here', () => {
-    expect(availability(env([SIBLING]))).toMatchObject({ cutworks: true, roadworks: false, voxworks: false })
-    expect(availability(env([], SUITE))).toMatchObject({ cutworks: true, roadworks: true, leafworks: true, voxworks: false })
+    expect(availability(env([SIBLING]))).toMatchObject({ clipworks: true, roadworks: false, voxworks: false })
+    expect(availability(env([], SUITE))).toMatchObject({ clipworks: true, roadworks: true, leafworks: true, voxworks: false })
   })
 })

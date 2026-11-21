@@ -68,7 +68,7 @@ export interface AppSettings {
   lastSeenVersion: string | null
   /** AI agents may use VoxWorks through its MCP server (src/main/agent.ts). */
   agents: boolean
-  /** ...and may change things: rename, pin, mark, export, send to RoadWorks or CutWorks. */
+  /** ...and may change things: rename, pin, mark, export, send to RoadWorks or ClipWorks. */
   agentsEdit: boolean
 }
 

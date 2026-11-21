@@ -2,7 +2,7 @@
  * What VoxWorks sends to the other Works apps, built from a transcript open in Review. Pure: the main process
  * sends it (src/main/suite.ts).
  * - RoadWorks: a note card with the transcript, and a checklist card with its marks (RoadWorks' add_nodes tool).
- * - CutWorks: subtitles on the open timeline (CutWorks' add_subtitles tool), in timeline frames.
+ * - ClipWorks: subtitles on the open timeline (ClipWorks' add_subtitles tool), in timeline frames.
  */
 import { shortDateTime, timecode } from './format'
 import type { Mark, TranscriptLine, TranscriptMeta } from './protocol'
@@ -26,7 +26,7 @@ export function captionsOf(lines: TranscriptLine[]): Caption[] {
   })
 }
 
-/** Captions in timeline frames from `offset` on, for CutWorks. Each keeps at least a frame and never runs into the next. */
+/** Captions in timeline frames from `offset` on, for ClipWorks. Each keeps at least a frame and never runs into the next. */
 export function captionFrames(captions: Caption[], fps: number, offset = 0): { start: number; end: number; text: string }[] {
   const rate = Number.isFinite(fps) && fps > 0 ? fps : 30
   const out = captions.map((c) => ({ start: offset + Math.round(c.start * rate), end: offset + Math.round(c.end * rate), text: c.text }))

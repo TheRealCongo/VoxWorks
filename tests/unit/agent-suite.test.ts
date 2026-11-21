@@ -1,5 +1,5 @@
 /**
- * An AI app asks VoxWorks to send a transcript to RoadWorks or CutWorks while that app is closed: the tool answers at
+ * An AI app asks VoxWorks to send a transcript to RoadWorks or ClipWorks while that app is closed: the tool answers at
  * once with a plain error that says so (the real src/main/suite.ts against a connection file left behind, a missing
  * one and a port nobody listens on), and nothing is started.
  */
@@ -80,15 +80,15 @@ describe('send_to_planner and send_to_studio while the other app is closed', () 
     expect(Math.max(none.ms, stale.ms)).toBeLessThan(5000)
   })
 
-  it('CutWorks: no connection file and nothing on its port, or a file left by a CutWorks that has closed', async () => {
+  it('ClipWorks: no connection file and nothing on its port, or a file left by a ClipWorks that has closed', async () => {
     const s = server()
     process.env.SCRIBE_STUDIO_AGENT = join(mkdtempSync(join(tmpdir(), 'scribe-none-')), 'agent.json')
     process.env.BF_MCP_PORT = String(await closedPort())
     const none = await tool(s, 'send_to_studio', { id: FILE })
-    expect(none).toMatchObject({ error: true, text: expect.stringContaining("CutWorks isn't open") })
+    expect(none).toMatchObject({ error: true, text: expect.stringContaining("ClipWorks isn't open") })
     process.env.SCRIBE_STUDIO_AGENT = agentFile(await closedPort(), 's'.repeat(43))
     const stale = await tool(s, 'send_to_studio', { id: FILE, at: 'playhead' })
-    expect(stale).toMatchObject({ error: true, text: expect.stringContaining("CutWorks isn't open") })
+    expect(stale).toMatchObject({ error: true, text: expect.stringContaining("ClipWorks isn't open") })
     expect(Math.max(none.ms, stale.ms)).toBeLessThan(5000)
   })
 })

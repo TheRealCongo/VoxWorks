@@ -2,8 +2,8 @@
  * Sends a transcript to the other Works apps on this PC, through the MCP servers they run for agents:
  * - RoadWorks: http://127.0.0.1:<port>/mcp with the bearer token in %APPDATA%\RoadWorks\agent.json (RoadWorks
  *   writes it while it runs); the add_nodes tool puts cards on the board that is open.
- * - CutWorks: http://127.0.0.1:<port>/mcp with the bearer token in %APPDATA%\CutWorks\agent.json. Without that file
- *   it is tried on 47811 (BF_MCP_PORT when CutWorks was started with another port) with no token. The
+ * - ClipWorks: http://127.0.0.1:<port>/mcp with the bearer token in %APPDATA%\ClipWorks\agent.json. Without that file
+ *   it is tried on 47811 (BF_MCP_PORT when ClipWorks was started with another port) with no token. The
  *   add_subtitles tool puts captions on the open timeline, in frames, so project_overview is asked for the frame rate.
  * Both only answer on this PC. Plain Node http, so no browser Origin header is sent (both refuse one).
  */
@@ -87,12 +87,12 @@ export async function sendToPlanner(nodes: { type: string; text: string; ref?: s
   return { added: ids ? ids.length : nodes.length }
 }
 
-// ---------- CutWorks ----------
+// ---------- ClipWorks ----------
 
-/** CutWorks' port and token from its agent.json; without one, 47811 or BF_MCP_PORT and no token. */
+/** ClipWorks' port and token from its agent.json; without one, 47811 or BF_MCP_PORT and no token. */
 async function studio(): Promise<{ port: number; headers: Record<string, string> }> {
   try {
-    const a = JSON.parse(await fsp.readFile(process.env.SCRIBE_STUDIO_AGENT || join(app.getPath('appData'), 'CutWorks', 'agent.json'), 'utf8'))
+    const a = JSON.parse(await fsp.readFile(process.env.SCRIBE_STUDIO_AGENT || join(app.getPath('appData'), 'ClipWorks', 'agent.json'), 'utf8'))
     if (typeof a?.port === 'number' && typeof a.token === 'string') return { port: a.port, headers: { Authorization: `Bearer ${a.token}` } }
   } catch {
     /* not there */
@@ -104,10 +104,10 @@ async function studio(): Promise<{ port: number; headers: Record<string, string>
 export async function sendToStudio(captions: Caption[], at: 'start' | 'playhead'): Promise<{ created: number; project: string; fps: number; from: number }> {
   if (!captions.length) throw new SuiteError('This transcript has no lines to make subtitles from.')
   const { port, headers } = await studio()
-  const overview = await callTool(port, 'project_overview', {}, headers, 'CutWorks')
+  const overview = await callTool(port, 'project_overview', {}, headers, 'ClipWorks')
   const fps = Number(overview?.fps)
-  if (!Number.isFinite(fps) || fps <= 0) throw new SuiteError('CutWorks has no project open. Open one, then send again.')
+  if (!Number.isFinite(fps) || fps <= 0) throw new SuiteError('ClipWorks has no project open. Open one, then send again.')
   const from = at === 'playhead' ? Math.max(0, Math.round(Number(overview?.playhead) || 0)) : 0
-  const r = await callTool(port, 'add_subtitles', { captions: captionFrames(captions, fps, from) }, headers, 'CutWorks')
+  const r = await callTool(port, 'add_subtitles', { captions: captionFrames(captions, fps, from) }, headers, 'ClipWorks')
   return { created: Number(r?.created) || captions.length, project: typeof overview?.name === 'string' ? overview.name : '', fps, from }
 }

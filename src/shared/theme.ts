@@ -1,6 +1,6 @@
 /**
  * Colors. Theme presets (Light, Dark, High contrast) set every interface color, as in RoadWorks; the app colour (the
- * accent) is VoxWorks' orange unless a swatch or hue is picked, with CutWorks' swatches and colour math. The app icon is not themed: it always uses
+ * accent) is VoxWorks' orange unless a swatch or hue is picked, with ClipWorks' swatches and colour math. The app icon is not themed: it always uses
  * build/icon.svg's colors (see ICON below). Pure: the renderer applies themeVars() to the document.
  */
 
@@ -22,7 +22,7 @@ export const TOKEN_LABELS: Record<ThemeToken, string> = {
   call: 'Call speaker'
 }
 
-/** The CSS custom property each token sets (CutWorks' names, so its stylesheet ports unchanged). */
+/** The CSS custom property each token sets (ClipWorks' names, so its stylesheet ports unchanged). */
 const CSS_VAR: Record<ThemeToken, string> = {
   bg: '--bg',
   surface: '--surface',
@@ -94,15 +94,15 @@ export function currentThemeId(id: string): string {
 
 export const DEFAULT_THEME_ID = 'light'
 
-/** 'theme' is VoxWorks' own colour (ICON.tile) in every theme; a number is a hue from CutWorks' swatches or slider; white and black are CutWorks' greys. */
+/** 'theme' is VoxWorks' own colour (ICON.tile) in every theme; a number is a hue from ClipWorks' swatches or slider; white and black are ClipWorks' greys. */
 export type Accent = 'theme' | number | 'white' | 'black'
-/** CutWorks' accent swatches (its Theme.presets, plus white and black). */
+/** ClipWorks' accent swatches (its Theme.presets, plus white and black). */
 export const ACCENT_SWATCHES: Accent[] = [32, 0, 120, 190, 225, 280, 'white', 'black']
 
 const HEX = /^#[0-9a-f]{6}$/i
 type RGB = [number, number, number]
 
-/** CutWorks' hsvToRgb, unchanged, so a hue gives the same accent in both apps. */
+/** ClipWorks' hsvToRgb, unchanged, so a hue gives the same accent in both apps. */
 export function hsvToRgb(h: number, s: number, v: number): RGB {
   const f = (n: number): number => {
     const k = (n + h / 60) % 6
@@ -163,7 +163,7 @@ export function themeVars(theme: ThemeDef, accent: Accent): Record<string, strin
   const rgb = accentRgb(theme, accent)
   out['--accent'] = `rgb(${rgb.join(', ')})`
   out['--accent-rgb'] = rgb.join(', ')
-  // CutWorks lifts toward white for hover text on dark surfaces; on light ones the lift goes darker instead.
+  // ClipWorks lifts toward white for hover text on dark surfaces; on light ones the lift goes darker instead.
   out['--lift'] = `rgb(${rgb.map((c) => Math.round(theme.dark ? c + (255 - c) * 0.45 : c * 0.62)).join(', ')})`
   out['--on-accent'] = onColourRgb(rgb)
   // The spine, primary buttons and the current tab use the app colour; --accent and --on-accent are the same colour under the older names.

@@ -49,9 +49,9 @@ describe('suite', () => {
   })
 })
 
-// ---------- Send to CutWorks (src/main/suite.ts), against a stand-in for CutWorks' MCP server ----------
+// ---------- Send to ClipWorks (src/main/suite.ts), against a stand-in for ClipWorks' MCP server ----------
 
-// Never the real %APPDATA%: each test names CutWorks' agent.json with SCRIBE_STUDIO_AGENT.
+// Never the real %APPDATA%: each test names ClipWorks' agent.json with SCRIBE_STUDIO_AGENT.
 vi.mock('electron', () => ({ app: { getPath: () => join(tmpdir(), 'scribe-no-appdata') } }))
 
 async function fakeStudio(status = 200): Promise<{ port: number; calls: { auth: string | undefined; name: string }[] }> {
@@ -84,14 +84,14 @@ const agentFile = (port: number, token: string): string => {
   return file
 }
 
-describe('Send to CutWorks', () => {
+describe('Send to ClipWorks', () => {
   afterEach(() => {
     delete process.env.SCRIBE_STUDIO_AGENT
     delete process.env.BF_MCP_PORT
     for (const s of studios.splice(0)) s.close()
   })
 
-  it("sends with the port and token in CutWorks' agent.json", async () => {
+  it("sends with the port and token in ClipWorks' agent.json", async () => {
     const studio = await fakeStudio()
     process.env.SCRIBE_STUDIO_AGENT = agentFile(studio.port, 's'.repeat(43))
     process.env.BF_MCP_PORT = '1'
@@ -113,13 +113,13 @@ describe('Send to CutWorks', () => {
     ])
   })
 
-  it("says CutWorks isn't open, or refused the connection, as before", async () => {
+  it("says ClipWorks isn't open, or refused the connection, as before", async () => {
     const refused = await fakeStudio(401)
     process.env.SCRIBE_STUDIO_AGENT = agentFile(refused.port, 'x'.repeat(43))
-    await expect(sendToStudio(CAPTIONS, 'start')).rejects.toThrow('CutWorks refused the connection. Restart CutWorks, then send again.')
+    await expect(sendToStudio(CAPTIONS, 'start')).rejects.toThrow('ClipWorks refused the connection. Restart ClipWorks, then send again.')
     const gone = await fakeStudio()
     studios.pop()!.close()
     process.env.SCRIBE_STUDIO_AGENT = agentFile(gone.port, 'x'.repeat(43))
-    await expect(sendToStudio(CAPTIONS, 'start')).rejects.toThrow("CutWorks isn't open. Open it, then send again.")
+    await expect(sendToStudio(CAPTIONS, 'start')).rejects.toThrow("ClipWorks isn't open. Open it, then send again.")
   })
 })
