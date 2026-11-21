@@ -61,9 +61,9 @@ jobs:
           $text = Get-Content CHANGELOG.md -Raw
           $m = [regex]::Match($text, "(?ms)^## $([regex]::Escape($version))\b[^\n]*\n(.*?)(?=^## |\z)")
           if (-not $m.Success -or -not $m.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no '## $version' section." }
-          New-Item -ItemType Directory -Force out | Out-Null
+          New-Item -ItemType Directory -Force release | Out-Null
           $notes = $m.Groups[1].Value.Trim() + "`n`n" + 'Download VoxWorks.zip, unzip it and run VoxWorks\VoxWorks.exe (or install it with BaseWorks). VoxWorks.zip.sha256 holds the SHA-256 of the zip. The build is not code-signed, so Windows SmartScreen may warn: choose More info, then Run anyway.'
-          $notes | Set-Content -Encoding utf8 out/release-notes.md
+          $notes | Set-Content -Encoding utf8 release/release-notes.md
           "version=$version" >> $env:GITHUB_OUTPUT
           "VoxWorks $version"
 
@@ -95,13 +95,13 @@ jobs:
           foreach ($f in 'dist/win-unpacked/VoxWorks.exe', 'dist/win-unpacked/resources/engine/voxworks-engine.exe') {
             if (-not (Test-Path $f)) { throw "$f missing from the build" }
           }
-          Copy-Item dist/win-unpacked out/VoxWorks -Recurse
-          Remove-Item out/VoxWorks/VoxWorks.settings.json -ErrorAction SilentlyContinue
+          Copy-Item dist/win-unpacked release/VoxWorks -Recurse
+          Remove-Item release/VoxWorks/VoxWorks.settings.json -ErrorAction SilentlyContinue
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path out/VoxWorks), "$PWD/out/VoxWorks.zip", [System.IO.Compression.CompressionLevel]::Optimal, $true)
-          $sha = (Get-FileHash out/VoxWorks.zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          [System.IO.File]::WriteAllText("$PWD/out/VoxWorks.zip.sha256", "$sha  VoxWorks.zip`n")
-          Get-Item out/VoxWorks.zip, out/VoxWorks.zip.sha256 | Select-Object Name, Length
+          [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path release/VoxWorks), "$PWD/release/VoxWorks.zip", [System.IO.Compression.CompressionLevel]::Optimal, $true)
+          $sha = (Get-FileHash release/VoxWorks.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          [System.IO.File]::WriteAllText("$PWD/release/VoxWorks.zip.sha256", "$sha  VoxWorks.zip`n")
+          Get-Item release/VoxWorks.zip, release/VoxWorks.zip.sha256 | Select-Object Name, Length
           "sha256 $sha"
 
       - name: Library sources
@@ -109,7 +109,7 @@ jobs:
         # The exact source of FFmpeg and the libraries PyAV's wheel bundles (engine/gpl-sources.json, each download
         # checked by SHA-256 or taken at its git commit), so the GPL source sits beside the program.
         run: |
-          python engine/gpl_sources.py out/VoxWorks-GPL-sources.zip
+          python engine/gpl_sources.py release/VoxWorks-GPL-sources.zip
           if ($LASTEXITCODE) { throw "Collecting the library sources failed" }
 
       - name: GitHub release
@@ -121,11 +121,11 @@ jobs:
         run: |
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:TAG out/VoxWorks.zip out/VoxWorks.zip.sha256 out/VoxWorks-GPL-sources.zip --clobber
+            gh release upload $env:TAG release/VoxWorks.zip release/VoxWorks.zip.sha256 release/VoxWorks-GPL-sources.zip --clobber
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             "Replaced VoxWorks.zip, VoxWorks.zip.sha256 and VoxWorks-GPL-sources.zip on the existing $env:TAG release."
           } else {
-            gh release create $env:TAG out/VoxWorks.zip out/VoxWorks.zip.sha256 out/VoxWorks-GPL-sources.zip --title "VoxWorks $env:VERSION" --notes-file out/release-notes.md --verify-tag
+            gh release create $env:TAG release/VoxWorks.zip release/VoxWorks.zip.sha256 release/VoxWorks-GPL-sources.zip --title "VoxWorks $env:VERSION" --notes-file release/release-notes.md --verify-tag
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 
