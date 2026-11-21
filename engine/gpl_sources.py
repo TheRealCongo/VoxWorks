@@ -6,8 +6,9 @@ Usage: python gpl_sources.py <out.zip> [--cache DIR]   (run from anywhere; it re
 Each entry in gpl-sources.json is either
   {"name", "version", "licence", "url", "sha256"}       a source archive, checked against its SHA-256, or
   {"name", "version", "licence", "git", "commit"}       a git commit, archived with git archive (needs git).
-Optional "file" names the archive inside the zip. A download whose SHA-256 differs stops the run: the zip then holds
-exactly what the manifest names, or nothing.
+Optional "file" names the archive inside the zip; optional "paths" (git only) keeps just those folders of the commit,
+for a repository the build takes only headers from. A download whose SHA-256 differs stops the run: the zip then
+holds exactly what the manifest names, or nothing.
 """
 import hashlib, json, subprocess, sys, tarfile, tempfile, zipfile
 from pathlib import Path
@@ -35,9 +36,9 @@ def download(url, dest):
     tmp.replace(dest)
 
 
-def git_archive(repo, commit, prefix, dest):
+def git_archive(repo, commit, prefix, dest, paths=()):
     """The tree of one commit as a .tar.gz, with its git submodules at the commits it pins (builds that check out
-    submodules, as obs-deps does, compile them too)."""
+    submodules, as obs-deps does, compile them too). With paths, only those folders (no submodules)."""
     with tempfile.TemporaryDirectory() as d:
         git = lambda *a: subprocess.run(["git", "-C", d, "-c", "core.autocrlf=false", *a], check=True, capture_output=True, text=True)
         git("init", "-q")
@@ -46,8 +47,8 @@ def git_archive(repo, commit, prefix, dest):
             git("fetch", "-q", "--depth", "1", "origin", commit)
         except subprocess.CalledProcessError:  # servers that refuse fetching a bare commit: fetch everything
             git("fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*", "+refs/tags/*:refs/tags/*")
-        if "160000" not in git("ls-tree", "-r", commit).stdout:  # no submodules: git archive is exact
-            git("archive", "--format=tar.gz", f"--prefix={prefix}/", "-o", str(dest), commit)
+        if paths or "160000" not in git("ls-tree", "-r", commit).stdout:  # no submodules: git archive is exact
+            git("archive", "--format=tar.gz", f"--prefix={prefix}/", "-o", str(dest), commit, "--", *paths)
             return
         git("checkout", "-q", commit)
         git("submodule", "update", "-q", "--init", "--recursive")
@@ -84,8 +85,9 @@ def main():
             path = cache / name
             if not path.exists():
                 print(f"git {e['name']} {e['version']}: {e['git']} @ {e['commit']}", flush=True)
-                git_archive(e["git"], e["commit"], f"{e['name']}-{e['commit'][:12]}", path)
-            rows.append((e, name, f"{e['git']} at commit {e['commit']}\n    (git archive of that commit; SHA-256 {sha256(path)})"))
+                git_archive(e["git"], e["commit"], f"{e['name']}-{e['commit'][:12]}", path, e.get("paths", ()))
+            part = f"the folders {', '.join(e['paths'])} of that commit" if e.get("paths") else "that commit"
+            rows.append((e, name, f"{e['git']} at commit {e['commit']}\n    (git archive of {part}; SHA-256 {sha256(path)})"))
     index = [m["title"], "=" * len(m["title"]), "", m["intro"].strip(), "", "Contents (folder sources/):", ""]
     for e, name, origin in rows:
         index += [f"{e['name']} {e['version']} ({e['licence']})", f"    sources/{name}", f"    from {origin}", ""]
